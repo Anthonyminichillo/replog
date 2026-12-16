@@ -33,6 +33,20 @@ records and progress over time.
 6. Start the backend: `npm start`
 7. Frontend: `cd frontend && npm install && npm run dev`
 
+## Accessibility Audit
+
+RepLog switches views without changing the URL, so a normal Lighthouse run
+only sees the login page. `npm run audit:a11y` logs in with Puppeteer, visits
+every view and runs a Lighthouse accessibility snapshot on each one.
+
+1. Start the backend (`npm start`) and frontend (`npm run dev`) as above.
+2. In another terminal: `cd frontend && npm run audit:a11y`
+3. Results print in the terminal and the full report is saved to
+   `frontend/lighthouse-reports/a11y-report.html`.
+
+Set `AUDIT_URL` to test another address (for example the deployed site) and
+`AUDIT_EMAIL` / `AUDIT_PASSWORD` to log in as a different user.
+
 ## How to Use
 
 1. Register an account or log in with the test login below.

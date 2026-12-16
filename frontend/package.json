@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "audit:a11y": "node scripts/a11y-audit.js"
   },
   "dependencies": {
     "prop-types": "^15.8.1",
@@ -24,7 +25,9 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "globals": "^17.13.0",
+    "lighthouse": "^13.8.0",
     "prettier": "^3.9.10",
+    "puppeteer": "^26.2.0",
     "vite": "^8.3.6"
   },
   "license": "MIT"
