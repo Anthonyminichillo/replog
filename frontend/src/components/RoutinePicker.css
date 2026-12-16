@@ -1,0 +1,64 @@
+/* Labels, selects and buttons pick up the shared .workout-form styles.
+   Selectors start with .workout-form so they win over those shared rules. */
+.workout-form .routine-picker {
+  margin-bottom: 20px;
+  padding: 18px;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-left: 5px solid var(--forest);
+  border-radius: 3px;
+}
+
+.workout-form .routine-picker h3 {
+  margin: 0 0 12px;
+  color: var(--forest);
+  font-size: 20px;
+}
+
+.routine-picker-empty {
+  margin: 0;
+  color: #55594f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.workout-form .routine-picker-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto auto;
+  align-items: end;
+  gap: 12px;
+}
+
+/* Field and buttons the same height so they line up */
+.workout-form .routine-picker-row input,
+.workout-form .routine-picker-row select,
+.workout-form .routine-picker-row button {
+  height: 46px;
+}
+
+.workout-form .routine-picker-row button {
+  margin-right: 0;
+  padding: 0 20px;
+}
+
+/* Neutral actions (Rename, Cancel): outlined instead of filled green */
+.workout-form .routine-picker .secondary-button {
+  color: var(--forest);
+  background: transparent;
+}
+
+.workout-form .routine-picker .secondary-button:hover {
+  color: var(--cream);
+  background: var(--forest);
+}
+
+.workout-form .routine-picker .form-success,
+.workout-form .routine-picker .form-error {
+  margin-top: 12px;
+}
+
+@media (max-width: 700px) {
+  .workout-form .routine-picker-row {
+    grid-template-columns: 1fr;
+  }
+}

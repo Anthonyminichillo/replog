@@ -94,6 +94,13 @@
   letter-spacing: 0.04em;
 }
 
+.exercise-note {
+  margin: 0 0 10px;
+  color: #55594f;
+  font-size: 13px;
+  font-style: italic;
+}
+
 .exercise-picker {
   display: grid;
   grid-template-columns: 1fr 2fr auto;

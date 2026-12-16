@@ -148,8 +148,44 @@ try {
 
   const total = await workouts.countDocuments();
 
+  // Two saved routines per test user, copied from their two most recent
+  // workouts, so "Load Routine" can be demoed straight away.
+  const routines = db.collection('routines');
+  let routinesAdded = 0;
+  for (const user of testUsers) {
+    const { _id: userId } = await users.findOne({ email: user.email });
+    const recent = await workouts
+      .find({ userId })
+      .sort({ date: -1 })
+      .limit(2)
+      .toArray();
+
+    for (const [index, workout] of recent.entries()) {
+      const saved = await routines.updateOne(
+        { seedId: `seed-routine-${user.email}-${index + 1}` },
+        {
+          $setOnInsert: {
+            userId,
+            name: index === 0 ? 'Full Body A' : 'Full Body B',
+            exercises: workout.exercises.map((exercise) => ({
+              exerciseId: exercise.exerciseId,
+              exerciseName: exercise.exerciseName,
+              sets: exercise.sets,
+            })),
+            createdAt: new Date(),
+            lastModified: new Date(),
+          },
+        },
+        { upsert: true }
+      );
+      routinesAdded += saved.upsertedCount;
+    }
+  }
+  await routines.createIndex({ userId: 1, name: 1 });
+
   console.log(`Generated workouts added: ${result.upsertedCount}`);
   console.log(`Total workouts in database: ${total}`);
+  console.log(`Demo routines added: ${routinesAdded}`);
   console.log(`Test logins use password: ${TEST_PASSWORD}`);
 } catch (err) {
   console.error('Error generating workout data:', err);

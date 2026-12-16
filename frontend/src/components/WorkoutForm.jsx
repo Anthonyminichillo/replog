@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
 import useFocusAfterRender from '../hooks/useFocusAfterRender.js';
+import SaveRoutine from './SaveRoutine.jsx';
+import RoutinePicker from './RoutinePicker.jsx';
 import './WorkoutForm.css';
 
 const MAX_MATCHES = 50;
@@ -32,6 +34,7 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
   const [exercises, setExercises] = useState(initialWorkout?.exercises ?? []);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [routines, setRoutines] = useState([]);
   const focusAfterRender = useFocusAfterRender();
 
   useEffect(() => {
@@ -45,6 +48,58 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
       .then((data) => setAllExercises(data))
       .catch((err) => setError(err.message));
   }, []);
+
+  // Saved routines are only offered when logging a new workout
+  useEffect(() => {
+    if (isEditing) {
+      return;
+    }
+    fetch('/api/routines')
+      .then((res) => {
+        if (!res.ok) {
+          throw new Error('Failed to load saved routines');
+        }
+        return res.json();
+      })
+      .then((data) => setRoutines(data))
+      .catch((err) => setError(err.message));
+  }, [isEditing]);
+
+  function handleRoutineLoaded(prefill) {
+    focusAfterRender(
+      '.workout-form [data-exercise-index="0"] input[data-field="reps"]'
+    );
+    setExercises(
+      prefill.exercises.map((exercise) => ({
+        exerciseId: exercise.exerciseId,
+        exerciseName: exercise.exerciseName,
+        sets: exercise.sets,
+        note: exercise.reason,
+      }))
+    );
+  }
+
+  function sortByName(list) {
+    return [...list].sort((a, b) =>
+      a.name.localeCompare(b.name, undefined, { sensitivity: 'base' })
+    );
+  }
+
+  function handleRoutineSaved(routine) {
+    setRoutines((current) => sortByName([...current, routine]));
+  }
+
+  function handleRoutineRenamed(routine) {
+    setRoutines((current) =>
+      sortByName(
+        current.map((item) => (item._id === routine._id ? routine : item))
+      )
+    );
+  }
+
+  function handleRoutineDeleted(routineId) {
+    setRoutines((current) => current.filter((item) => item._id !== routineId));
+  }
 
   const matches = allExercises
     .filter((exercise) =>
@@ -179,8 +234,20 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
           Search for an exercise, choose it from the list and press Add
           Exercise. Enter the reps and weight for each set (leave weight empty
           for bodyweight exercises). Add Set copies the previous set to save
-          typing. Press Save Workout when you are done.
+          typing. Press Save Workout when you are done. To repeat a workout,
+          load it from Saved Routines, or save this one as a routine at the
+          bottom of the page.
         </p>
+      )}
+
+      {!isEditing && (
+        <RoutinePicker
+          routines={routines}
+          hasExercises={exercises.length > 0}
+          onLoad={handleRoutineLoaded}
+          onRenamed={handleRoutineRenamed}
+          onDeleted={handleRoutineDeleted}
+        />
       )}
 
       <form onSubmit={handleSubmit}>
@@ -258,6 +325,7 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
             data-exercise-index={exerciseIndex}
           >
             <legend>{exercise.exerciseName}</legend>
+            {exercise.note && <p className="exercise-note">{exercise.note}</p>}
 
             <table>
               <thead>
@@ -362,6 +430,10 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
           </button>
         )}
       </form>
+
+      {!isEditing && (
+        <SaveRoutine exercises={exercises} onSaved={handleRoutineSaved} />
+      )}
     </section>
   );
 }

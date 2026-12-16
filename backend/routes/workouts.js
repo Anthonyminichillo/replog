@@ -1,48 +1,21 @@
 import { Router } from 'express';
 import { ObjectId } from 'mongodb';
+import { addExerciseNames, parseExercises } from '../utils/exerciseSets.js';
+import {
+  findLastWorkoutWith,
+  suggestWeight,
+} from '../utils/weightSuggestion.js';
 
 const router = Router();
-
-const TARGET_REPS = 8;
-const MIN_REPS = 5;
-const WEIGHT_INCREMENT = 5;
-const DELOAD_DAYS = 14;
-
-function parseSets(sets) {
-  if (!Array.isArray(sets) || sets.length === 0) return null;
-  const parsed = [];
-  for (const set of sets) {
-    const reps = Number(set.reps);
-    const weight = Number(set.weight ?? 0);
-    if (!Number.isInteger(reps) || reps < 1) return null;
-    if (!Number.isFinite(weight) || weight < 0) return null;
-    parsed.push({ reps, weight });
-  }
-  return parsed;
-}
 
 function parseWorkout(body) {
   const date = new Date(body.date);
   if (!body.date || isNaN(date)) {
     return { error: 'A valid date is required' };
   }
-  if (!Array.isArray(body.exercises) || body.exercises.length === 0) {
-    return { error: 'At least one exercise is required' };
-  }
-
-  const exercises = [];
-  for (const exercise of body.exercises) {
-    if (!ObjectId.isValid(exercise.exerciseId)) {
-      return { error: 'Invalid exercise id' };
-    }
-    const sets = parseSets(exercise.sets);
-    if (!sets) {
-      return {
-        error:
-          'Each exercise needs at least one set with valid reps and weight',
-      };
-    }
-    exercises.push({ exerciseId: new ObjectId(exercise.exerciseId), sets });
+  const { exercises, error } = parseExercises(body.exercises);
+  if (error) {
+    return { error };
   }
 
   const workout = { date, exercises, durationMinutes: null, notes: '' };
@@ -56,27 +29,6 @@ function parseWorkout(body) {
   if (typeof body.notes === 'string') workout.notes = body.notes.trim();
 
   return { workout };
-}
-
-async function addExerciseNames(db, exercises) {
-  const ids = exercises.map((exercise) => exercise.exerciseId);
-  const found = await db
-    .collection('exercises')
-    .find({ _id: { $in: ids } }, { projection: { name: 1 } })
-    .toArray();
-  const names = new Map(
-    found.map((exercise) => [exercise._id.toString(), exercise.name])
-  );
-  for (const exercise of exercises) {
-    const name = names.get(exercise.exerciseId.toString());
-    if (!name) return false;
-    exercise.exerciseName = name;
-  }
-  return true;
-}
-
-function roundToFive(weight) {
-  return Math.round(weight / WEIGHT_INCREMENT) * WEIGHT_INCREMENT;
 }
 
 // READ (workouts)
@@ -165,12 +117,11 @@ router.get('/suggestion/:exerciseId', async (req, res) => {
     }
     const exerciseId = new ObjectId(req.params.exerciseId);
 
-    const lastWorkout = await req.app.locals.db
-      .collection('workouts')
-      .findOne(
-        { userId: req.user._id, 'exercises.exerciseId': exerciseId },
-        { sort: { date: -1 } }
-      );
+    const lastWorkout = await findLastWorkoutWith(
+      req.app.locals.db,
+      req.user._id,
+      exerciseId
+    );
     if (!lastWorkout) {
       return res.json({
         exerciseId,
@@ -179,41 +130,15 @@ router.get('/suggestion/:exerciseId', async (req, res) => {
       });
     }
 
-    const matches = lastWorkout.exercises.filter((exercise) =>
-      exercise.exerciseId.equals(exerciseId)
-    );
-    const sets = matches.flatMap((exercise) => exercise.sets);
-    const lastWeight = Math.max(...sets.map((set) => set.weight));
-    const topSets = sets.filter((set) => set.weight === lastWeight);
-    const daysSince = Math.floor(
-      (Date.now() - lastWorkout.date.getTime()) / 86400000
-    );
-
-    let suggestedWeight = lastWeight;
-    let reason;
-    if (lastWeight === 0) {
-      reason = 'Bodyweight exercise: aim for one more rep per set';
-    } else if (daysSince > DELOAD_DAYS) {
-      suggestedWeight = roundToFive(lastWeight * 0.9);
-      reason = `It has been ${daysSince} days since you did this, so ease back in at about 90%`;
-    } else if (topSets.every((set) => set.reps >= TARGET_REPS)) {
-      suggestedWeight = lastWeight + WEIGHT_INCREMENT;
-      reason = `You hit ${TARGET_REPS}+ reps on every set at ${lastWeight}, so go up ${WEIGHT_INCREMENT}`;
-    } else if (topSets.some((set) => set.reps < MIN_REPS)) {
-      suggestedWeight = roundToFive(lastWeight * 0.9);
-      reason = `A set at ${lastWeight} fell below ${MIN_REPS} reps, so deload about 10%`;
-    } else {
-      reason = `Stay at ${lastWeight} until you hit ${TARGET_REPS} reps on every set`;
-    }
-
+    const suggestion = suggestWeight(lastWorkout, exerciseId);
     res.json({
       exerciseId,
-      exerciseName: matches[0].exerciseName,
-      lastWorkoutDate: lastWorkout.date,
-      daysSince,
-      lastWeight,
-      suggestedWeight,
-      reason,
+      exerciseName: suggestion.exerciseName,
+      lastWorkoutDate: suggestion.lastWorkoutDate,
+      daysSince: suggestion.daysSince,
+      lastWeight: suggestion.lastWeight,
+      suggestedWeight: suggestion.suggestedWeight,
+      reason: suggestion.reason,
     });
   } catch (err) {
     res.status(500).json({ error: err.message });

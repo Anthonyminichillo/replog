@@ -9,6 +9,7 @@ import configurePassport from './config/passport.js';
 import authRouter from './routes/auth.js';
 
 import workoutsRouter from './routes/workouts.js';
+import routinesRouter from './routes/routines.js';
 import requireAuth from './middleware/requireAuth.js';
 
 const app = express();
@@ -49,6 +50,7 @@ app.use('/api/exercises', exercisesRouter);
 app.use('/api/auth', authRouter);
 
 app.use('/api/workouts', requireAuth, workoutsRouter);
+app.use('/api/routines', requireAuth, routinesRouter);
 
 app.get('/api/health', async (req, res) => {
   try {

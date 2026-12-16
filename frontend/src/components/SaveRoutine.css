@@ -1,0 +1,62 @@
+/* Labels, inputs and buttons pick up the shared .workout-form styles.
+   Selectors start with .workout-form so they win over those shared rules. */
+.workout-form .save-routine {
+  display: block;
+  margin-top: 24px;
+  padding: 18px;
+  background: var(--cream);
+  border: 1px dashed var(--olive);
+  border-radius: 3px;
+}
+
+.workout-form .save-routine h3 {
+  margin: 0 0 8px;
+  color: var(--forest);
+  font-size: 20px;
+}
+
+.save-routine-hint {
+  margin: 0 0 12px;
+  color: #55594f;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.workout-form .save-routine-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 12px;
+}
+
+/* Field and button the same height so they line up */
+.workout-form .save-routine-row input,
+.workout-form .save-routine-row button {
+  height: 46px;
+}
+
+.workout-form .save-routine-row button {
+  margin-right: 0;
+  padding: 0 20px;
+}
+
+.workout-form .save-routine .form-success,
+.workout-form .save-routine .form-error {
+  margin-top: 12px;
+}
+
+/* Confirmation message, matching the shape of .form-error */
+.form-success {
+  margin: 0;
+  padding: 12px 15px;
+  color: var(--forest);
+  background: #e3e8dc;
+  border-left: 4px solid var(--olive);
+  font-size: 14px;
+}
+
+@media (max-width: 700px) {
+  .workout-form .save-routine-row {
+    grid-template-columns: 1fr;
+  }
+}
