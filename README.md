@@ -31,6 +31,7 @@ records and progress over time.
 ## Screenshot
 
 ![Login page](docs/loginpage.png)
+![Home Page](docs/Homepage.png)
 ![Add Exercise page](docs/addexercise.png)
 ![Excercise List page](docs/viewexercise.png)
 ![Progress Page](docs/progress.png)
