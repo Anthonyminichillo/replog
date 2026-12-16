@@ -65,23 +65,16 @@
   grid-column: 1 / -1;
 }
 
-.workout-history > button {
-  display: block;
-  margin: 24px auto 0;
-  padding: 12px 22px;
-  color: var(--cream);
-  background: var(--olive);
-  border: 1px solid var(--forest);
-  border-radius: 2px;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 11px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+.workout-day h3 {
+  margin: 0 0 16px;
+  color: var(--forest);
+  font-size: 26px;
 }
 
-.workout-history > button:hover {
-  background: var(--forest);
+.workout-day-hint {
+  margin: 0;
+  color: #55594f;
+  font-size: 14px;
 }
 
 @media (max-width: 700px) {

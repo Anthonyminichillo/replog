@@ -1,0 +1,220 @@
+.workout-calendar {
+  margin: 0 0 28px;
+  padding: 18px;
+  background: #ded9c9;
+  border: 1px solid var(--border);
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.calendar-title {
+  text-align: center;
+}
+
+.calendar-title h3 {
+  margin: 0;
+  color: var(--forest);
+  font-size: 28px;
+}
+
+.calendar-title p {
+  margin: 4px 0 0;
+  color: #55594f;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calendar-header button {
+  padding: 11px 15px;
+  color: var(--forest);
+  background: var(--cream);
+  border: 1px solid #b8b39f;
+  border-radius: 2px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.calendar-header button:hover:not(:disabled) {
+  color: var(--cream);
+  background: var(--olive);
+}
+
+.calendar-header button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.calendar-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 6px;
+}
+
+.calendar-grid th {
+  padding: 4px 0;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.calendar-grid td {
+  height: 92px;
+  padding: 0;
+  vertical-align: top;
+  background: var(--cream);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+
+.calendar-grid td.calendar-empty {
+  background: transparent;
+  border-color: transparent;
+}
+
+/* Days without a workout: just the date, slightly faded */
+.calendar-grid td > .calendar-date {
+  display: block;
+  padding: 8px 10px;
+  color: var(--muted);
+}
+
+.calendar-date {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.calendar-today {
+  margin-left: 6px;
+  padding: 1px 5px;
+  color: var(--forest);
+  background: var(--khaki);
+  border-radius: 2px;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.calendar-grid td[aria-current='date'] {
+  border: 2px solid var(--forest);
+}
+
+/* Days with a workout fill their cell and can be selected */
+.calendar-day {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+  height: 100%;
+  padding: 8px 10px;
+  color: var(--forest);
+  text-align: left;
+  background: #e3e8dc;
+  border: none;
+  border-left: 4px solid var(--olive);
+  border-radius: 2px;
+  transition: background 0.2s ease;
+}
+
+.calendar-day:hover {
+  background: #d5dccb;
+}
+
+.calendar-day[aria-pressed='true'] {
+  color: var(--cream);
+  background: var(--forest);
+  border-left-color: var(--khaki);
+}
+
+.calendar-count {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.calendar-names {
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 1.3;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Hidden on screen but still read by screen readers */
+.workout-calendar .visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .workout-calendar {
+    padding: 12px 6px;
+  }
+
+  .calendar-header {
+    flex-wrap: wrap;
+  }
+
+  .calendar-title {
+    order: -1;
+    width: 100%;
+  }
+
+  .calendar-header button {
+    flex: 1;
+  }
+
+  .calendar-grid {
+    border-spacing: 3px;
+  }
+
+  .calendar-grid td {
+    height: 56px;
+  }
+
+  /* Too narrow for the count and names: the highlighted cell shows it's a
+     workout day, and screen readers still get the full details */
+  .calendar-count,
+  .calendar-names {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .calendar-grid td > .calendar-date,
+  .calendar-day {
+    padding: 6px 4px;
+  }
+
+  .calendar-today {
+    display: none;
+  }
+}

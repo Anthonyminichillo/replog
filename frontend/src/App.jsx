@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import Home from './components/Home.jsx';
 import ExerciseList from './components/ExerciseList.jsx';
 import AddExercise from './components/AddExercise.jsx';
 import Login from './components/Login.jsx';
@@ -14,7 +15,7 @@ function App() {
   const [user, setUser] = useState(null);
   const [authPage, setAuthPage] = useState('login');
   const [loading, setLoading] = useState(true);
-  const [page, setPage] = useState('exercises');
+  const [page, setPage] = useState('home');
   const mainRef = useRef(null);
   const focusPendingRef = useRef(false);
 
@@ -105,7 +106,7 @@ function App() {
       focusPendingRef.current = true;
       setUser(null);
       setAuthPage('login');
-      setPage('exercises');
+      setPage('home');
     } catch (error) {
       console.error('Unable to log out:', error);
     }
@@ -150,6 +151,7 @@ function App() {
       <main id="main-content" ref={mainRef} tabIndex={-1}>
         {user ? (
           <>
+            {page === 'home' && <Home onNavigate={navigateTo} />}
             {page === 'exercises' && (
               <>
                 <AddExercise onExerciseAdded={handleExerciseAdded} />

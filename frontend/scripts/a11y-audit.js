@@ -27,7 +27,13 @@ const EMAIL = process.env.AUDIT_EMAIL || 'priya@replog.test';
 const PASSWORD = process.env.AUDIT_PASSWORD || 'password123';
 const REPORT_DIR = path.resolve('lighthouse-reports');
 
-const NAV_PAGES = ['Exercises', 'Progress', 'Log Workout', 'Workout History'];
+const NAV_PAGES = [
+  'Home',
+  'Log Workout',
+  'Workout History',
+  'Progress',
+  'Exercises',
+];
 
 const flowConfig = {
   extends: 'lighthouse:default',

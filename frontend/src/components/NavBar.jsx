@@ -1,11 +1,13 @@
 import PropTypes from 'prop-types';
 import './NavBar.css';
 
+// In the order of a typical session: log it, review it, track it
 const PAGES = [
-  { id: 'exercises', label: 'Exercises' },
-  { id: 'progress', label: 'Progress' },
+  { id: 'home', label: 'Home' },
   { id: 'log', label: 'Log Workout' },
   { id: 'history', label: 'Workout History' },
+  { id: 'progress', label: 'Progress' },
+  { id: 'exercises', label: 'Exercises' },
 ];
 
 function NavBar({ currentPage, onNavigate }) {
