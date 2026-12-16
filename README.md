@@ -6,7 +6,21 @@ Anthony Minichillo and Alex Dat Huynh
 
 ## Class Link
 
-[Class name](PASTE-CLASS-LINK-HERE)
+[CS5610 Web Development](https://northeastern.instructure.com/courses/261032)
+
+## Vercel Link
+
+[Vercel](replog-beryl.vercel.app)
+
+## Render Link
+
+[Render](https://replog-backend.onrender.com)
+
+## Extra Info
+
+[Video Demo](https://youtu.be/OzKWIMkMNP0)
+[Design Doc](https://docs.google.com/document/d/16YXKKYO_eTcrD2gtzVDNmX95JFbV6zTlm_BhFsxhyF4/edit?tab=t.0)
+[Slides](https://docs.google.com/presentation/d/1UdwiPyoHTnvDUtOcsuXkoglwqembm3qEX9Jl_ZE2d2s/edit?slide=id.h16bcb46f19f1a3ce_6_0#slide=id.h16bcb46f19f1a3ce_6_0)
 
 ## Project Objective
 
@@ -15,6 +29,7 @@ library, log workouts (sets, reps, weight, duration), and track personal
 records and progress over time.
 
 ## Screenshot
+
 ![Login page](docs/loginpage.png)
 ![Add Exercise page](docs/addexercise.png)
 ![Excercise List page](docs/viewexercise.png)
