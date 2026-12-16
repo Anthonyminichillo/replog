@@ -12,7 +12,7 @@
   --cream: #f3f0e6;
   --charcoal: #292d2a;
   --border: #c9c5b7;
-  --muted: #77796f;
+  --muted: #5d6057;
 }
 
 * {
@@ -35,6 +35,18 @@ textarea {
 
 button {
   cursor: pointer;
+}
+
+/* Visible keyboard focus for every interactive element (WCAG 2.4.7). */
+:focus-visible {
+  outline: 3px solid var(--forest);
+  outline-offset: 2px;
+}
+
+/* Headings and <main> receive focus from code (not by tabbing) when the
+   view changes; they are not interactive, so they don't need a ring. */
+[tabindex='-1']:focus {
+  outline: none;
 }
 
 h1,

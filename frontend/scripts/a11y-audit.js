@@ -94,7 +94,45 @@ function failingAudits(lhr) {
   );
 }
 
+// Each view shows "Loading..." until its data arrives from the backend.
+// Wait for that to disappear so the audit checks the real content, not the
+// loading message (a large database on Atlas can take several seconds).
+async function waitForContent(page, label) {
+  try {
+    await page.waitForFunction(
+      () => {
+        const main = document.querySelector('main');
+        return main && !/Loading/i.test(main.innerText);
+      },
+      { timeout: 60000 }
+    );
+  } catch {
+    throw new Error(
+      `The ${label} page was still loading after 60s, so it was not audited. ` +
+        'Check that the backend is running and connected to the database.'
+    );
+  }
+  await settle(page);
+}
+
+// Fail fast with a clear message if the frontend isn't running.
+async function checkAppIsRunning() {
+  try {
+    await fetch(BASE_URL);
+  } catch {
+    throw new Error(
+      `Nothing is running at ${BASE_URL}.\n` +
+        'Start the frontend first (cd frontend && npm run dev) and the backend ' +
+        '(cd backend && npm start), then run this audit in a separate terminal.\n' +
+        'If Vite printed a different address (e.g. port 5174), run with ' +
+        'AUDIT_URL set to that address.'
+    );
+  }
+}
+
 async function main() {
+  await checkAppIsRunning();
+
   const browser = await puppeteer.launch({
     headless: true,
     executablePath: process.env.CHROME_PATH || undefined,
@@ -119,6 +157,7 @@ async function main() {
   await logIn(page);
   for (const label of NAV_PAGES) {
     await clickButton(page, 'nav', label);
+    await waitForContent(page, label);
     await flow.snapshot({ name: `${label} page` });
   }
 

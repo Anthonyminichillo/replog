@@ -19,7 +19,7 @@ function formatSet(set) {
 
 function WorkoutCard({ workout, onEdit, onDelete }) {
   return (
-    <article className="workout-card">
+    <article className="workout-card" data-workout-id={workout._id}>
       <header>
         <h3>{formatDate(workout.date)}</h3>
         {workout.durationMinutes !== null && (
@@ -38,7 +38,11 @@ function WorkoutCard({ workout, onEdit, onDelete }) {
 
       {workout.notes && <p className="workout-notes">{workout.notes}</p>}
 
-      <button type="button" onClick={() => onEdit(workout._id)}>
+      <button
+        type="button"
+        data-action="edit"
+        onClick={() => onEdit(workout._id)}
+      >
         Edit
       </button>
       <button type="button" onClick={() => onDelete(workout._id)}>

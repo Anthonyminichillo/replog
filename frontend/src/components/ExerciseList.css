@@ -14,20 +14,42 @@
   border-bottom: 3px solid var(--forest);
 }
 
-.exercise-list > input {
+.exercise-search,
+.exercise-filters label {
+  display: grid;
+  gap: 6px;
+  color: var(--forest);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.exercise-search {
+  margin-bottom: 14px;
+}
+
+/* Labels use the mono caps style; keep the controls in the body font. */
+.exercise-search input,
+.exercise-filters select {
+  font-family: 'DM Sans', sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.exercise-search input {
   width: 100%;
   padding: 15px 18px;
-  margin-bottom: 14px;
   background: var(--cream);
   border: 1px solid var(--border);
   border-left: 5px solid var(--olive);
   border-radius: 3px;
   color: var(--charcoal);
   font-size: 15px;
-  outline: none;
 }
 
-.exercise-list > input:focus {
+.exercise-search input:focus {
   border-color: var(--olive);
   box-shadow: 0 0 0 2px rgba(82, 107, 80, 0.15);
 }

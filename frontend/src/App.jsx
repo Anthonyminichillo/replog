@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import ExerciseList from './components/ExerciseList.jsx';
 import AddExercise from './components/AddExercise.jsx';
 import Login from './components/Login.jsx';
@@ -15,6 +15,40 @@ function App() {
   const [authPage, setAuthPage] = useState('login');
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState('exercises');
+  const mainRef = useRef(null);
+  const focusPendingRef = useRef(false);
+
+  // After switching views, move keyboard/screen-reader focus to the new
+  // view's heading (or the main area while it is still loading) so users
+  // know the content changed instead of staying on the nav button.
+  useEffect(() => {
+    if (!focusPendingRef.current || !mainRef.current) {
+      return;
+    }
+    focusPendingRef.current = false;
+
+    const heading = mainRef.current.querySelector('h2');
+    const target = heading ?? mainRef.current;
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+    }
+    target.focus();
+  }, [page, user, authPage]);
+
+  function navigateTo(nextPage) {
+    focusPendingRef.current = true;
+    setPage(nextPage);
+  }
+
+  function showAuthPage(nextAuthPage) {
+    focusPendingRef.current = true;
+    setAuthPage(nextAuthPage);
+  }
+
+  function handleLogin(loggedInUser) {
+    focusPendingRef.current = true;
+    setUser(loggedInUser);
+  }
 
   useEffect(() => {
     async function checkLogin() {
@@ -52,13 +86,13 @@ function App() {
       const data = await response.json();
 
       if (response.ok) {
-        setUser(data.user);
+        handleLogin(data.user);
       } else {
-        setAuthPage('login');
+        showAuthPage('login');
       }
     } catch (error) {
       console.error('Unable to log in after registration:', error);
-      setAuthPage('login');
+      showAuthPage('login');
     }
   }
 
@@ -68,6 +102,7 @@ function App() {
         method: 'POST',
       });
 
+      focusPendingRef.current = true;
       setUser(null);
       setAuthPage('login');
       setPage('exercises');
@@ -81,7 +116,11 @@ function App() {
   }
 
   return (
-    <main className="app-shell">
+    <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Skip to main content
+      </a>
+
       <header className="site-header">
         <div className="brand">
           <p className="brand-label">TRAINING LOG / EST. 2026</p>
@@ -106,41 +145,45 @@ function App() {
         )}
       </header>
 
-      {user ? (
-        <>
-          <NavBar currentPage={page} onNavigate={setPage} />
+      {user && <NavBar currentPage={page} onNavigate={navigateTo} />}
 
-          {page === 'exercises' && (
-            <>
-              <AddExercise onExerciseAdded={handleExerciseAdded} />
-              <ExerciseList key={refresh} />
-            </>
-          )}
-          {page === 'progress' && <ProgressTracker />}
-          {page === 'log' && <WorkoutForm onSaved={() => setPage('history')} />}
-          {page === 'history' && <WorkoutHistory />}
-        </>
-      ) : (
-        <div className="auth-layout">
-          {authPage === 'login' ? (
-            <Login
-              onLogin={setUser}
-              onShowRegister={() => setAuthPage('register')}
-            />
-          ) : (
-            <Register
-              onRegister={handleRegister}
-              onShowLogin={() => setAuthPage('login')}
-            />
-          )}
-        </div>
-      )}
+      <main id="main-content" ref={mainRef} tabIndex={-1}>
+        {user ? (
+          <>
+            {page === 'exercises' && (
+              <>
+                <AddExercise onExerciseAdded={handleExerciseAdded} />
+                <ExerciseList key={refresh} />
+              </>
+            )}
+            {page === 'progress' && <ProgressTracker />}
+            {page === 'log' && (
+              <WorkoutForm onSaved={() => navigateTo('history')} />
+            )}
+            {page === 'history' && <WorkoutHistory />}
+          </>
+        ) : (
+          <div className="auth-layout">
+            {authPage === 'login' ? (
+              <Login
+                onLogin={handleLogin}
+                onShowRegister={() => showAuthPage('register')}
+              />
+            ) : (
+              <Register
+                onRegister={handleRegister}
+                onShowLogin={() => showAuthPage('login')}
+              />
+            )}
+          </div>
+        )}
+      </main>
 
       <footer className="site-footer">
         <span>REPLOG / TRAINING SYSTEM</span>
         <span>CONSISTENCY OVER EVERYTHING.</span>
       </footer>
-    </main>
+    </div>
   );
 }
 

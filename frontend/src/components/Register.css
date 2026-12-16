@@ -42,7 +42,6 @@
 }
 
 .auth-card input:focus {
-  outline: none;
   border-color: var(--olive);
   box-shadow: 0 0 0 2px rgba(82, 107, 80, 0.15);
 }

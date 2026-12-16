@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import PropTypes from 'prop-types';
+import useFocusAfterRender from '../hooks/useFocusAfterRender.js';
 import './WorkoutForm.css';
 
 const MAX_MATCHES = 50;
@@ -31,6 +32,7 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
   const [exercises, setExercises] = useState(initialWorkout?.exercises ?? []);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const focusAfterRender = useFocusAfterRender();
 
   useEffect(() => {
     fetch('/api/exercises')
@@ -56,6 +58,10 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
       return;
     }
 
+    // Jump straight to the first reps box of the exercise just added
+    focusAfterRender(
+      `.workout-form [data-exercise-index="${exercises.length}"] input[data-field="reps"]`
+    );
     setExercises((current) => [
       ...current,
       {
@@ -76,12 +82,16 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
   }
 
   function handleRemoveExercise(exerciseIndex) {
+    focusAfterRender('.workout-form .exercise-picker input[type="search"]');
     setExercises((current) =>
       current.filter((exercise, index) => index !== exerciseIndex)
     );
   }
 
   function handleAddSet(exerciseIndex) {
+    focusAfterRender(
+      `.workout-form [data-exercise-index="${exerciseIndex}"] tbody tr:last-child input[data-field="reps"]`
+    );
     updateExercise(exerciseIndex, (exercise) => ({
       ...exercise,
       sets: [...exercise.sets, { ...exercise.sets[exercise.sets.length - 1] }],
@@ -89,6 +99,9 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
   }
 
   function handleRemoveSet(exerciseIndex, setIndex) {
+    focusAfterRender(
+      `.workout-form [data-exercise-index="${exerciseIndex}"] [data-action="add-set"]`
+    );
     updateExercise(exerciseIndex, (exercise) => ({
       ...exercise,
       sets: exercise.sets.filter((set, index) => index !== setIndex),
@@ -160,7 +173,7 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
 
   return (
     <section className="workout-form">
-      <h2>{isEditing ? 'Edit Workout' : 'Log Workout'}</h2>
+      <h2 tabIndex={-1}>{isEditing ? 'Edit Workout' : 'Log Workout'}</h2>
       {!isEditing && (
         <p className="workout-instructions">
           Search for an exercise, choose it from the list and press Add
@@ -242,6 +255,7 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
           <fieldset
             className="logged-exercise"
             key={`${exercise.exerciseId}-${exerciseIndex}`}
+            data-exercise-index={exerciseIndex}
           >
             <legend>{exercise.exerciseName}</legend>
 
@@ -266,6 +280,7 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
                         min="1"
                         step="1"
                         aria-label={`Set ${setIndex + 1} reps`}
+                        data-field="reps"
                         value={set.reps}
                         onChange={(event) =>
                           handleSetChange(
@@ -310,7 +325,11 @@ function WorkoutForm({ initialWorkout, onSaved, onCancel }) {
               </tbody>
             </table>
 
-            <button type="button" onClick={() => handleAddSet(exerciseIndex)}>
+            <button
+              type="button"
+              data-action="add-set"
+              onClick={() => handleAddSet(exerciseIndex)}
+            >
               Add Set
             </button>
             <button

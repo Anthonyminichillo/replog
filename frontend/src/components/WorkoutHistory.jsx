@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import WorkoutCard from './WorkoutCard.jsx';
 import WorkoutForm from './WorkoutForm.jsx';
+import useFocusAfterRender from '../hooks/useFocusAfterRender.js';
 import './WorkoutHistory.css';
 
 const PAGE_SIZE = 20;
@@ -27,6 +28,7 @@ function WorkoutHistory() {
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [editingId, setEditingId] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const focusAfterRender = useFocusAfterRender(!loading);
 
   useEffect(() => {
     fetch('/api/workouts')
@@ -46,9 +48,20 @@ function WorkoutHistory() {
       });
   }, [reloadKey]);
 
+  function handleEdit(workoutId) {
+    focusAfterRender('.workout-history .workout-form h2');
+    setEditingId(workoutId);
+  }
+
   function handleEditSaved() {
+    focusAfterRender(`[data-workout-id="${editingId}"] [data-action="edit"]`);
     setEditingId(null);
     setReloadKey((current) => current + 1);
+  }
+
+  function handleEditCancel() {
+    focusAfterRender(`[data-workout-id="${editingId}"] [data-action="edit"]`);
+    setEditingId(null);
   }
 
   async function handleDelete(workoutId) {
@@ -69,6 +82,7 @@ function WorkoutHistory() {
         throw new Error('Unable to delete workout');
       }
 
+      focusAfterRender('.workout-history > h2');
       setWorkouts((current) =>
         current.filter((workout) => workout._id !== workoutId)
       );
@@ -89,7 +103,7 @@ function WorkoutHistory() {
 
   return (
     <section className="workout-history">
-      <h2>Workout History</h2>
+      <h2 tabIndex={-1}>Workout History</h2>
       <p className="workout-instructions">
         Your logged workouts, newest first. Use the numbers below to check how
         consistent you have been, and delete any workout logged by mistake.
@@ -126,13 +140,13 @@ function WorkoutHistory() {
                   key={workout._id}
                   initialWorkout={workout}
                   onSaved={handleEditSaved}
-                  onCancel={() => setEditingId(null)}
+                  onCancel={handleEditCancel}
                 />
               ) : (
                 <WorkoutCard
                   key={workout._id}
                   workout={workout}
-                  onEdit={setEditingId}
+                  onEdit={handleEdit}
                   onDelete={handleDelete}
                 />
               )

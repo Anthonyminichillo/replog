@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import useFocusAfterRender from '../hooks/useFocusAfterRender.js';
 import './ExerciseList.css';
 
 function ExerciseList() {
@@ -13,6 +14,7 @@ function ExerciseList() {
   const [difficultyFilter, setDifficultyFilter] = useState('');
   const [typeFilter, setTypeFilter] = useState('');
   const [expandedId, setExpandedId] = useState(null);
+  const focusAfterRender = useFocusAfterRender();
 
   useEffect(() => {
     fetch('/api/exercises')
@@ -34,6 +36,7 @@ function ExerciseList() {
 
   function handleEditClick(exercise) {
     setEditingId(exercise._id);
+    focusAfterRender(`[data-exercise-id="${exercise._id}"] input[name="name"]`);
 
     setEditForm({
       name: exercise.name,
@@ -88,11 +91,19 @@ function ExerciseList() {
         )
       );
 
+      focusAfterRender(
+        `[data-exercise-id="${editingId}"] [data-action="edit"]`
+      );
       setEditingId(null);
       setEditForm({});
     } catch (err) {
       setError(err.message);
     }
+  }
+
+  function handleEditCancel() {
+    focusAfterRender(`[data-exercise-id="${editingId}"] [data-action="edit"]`);
+    setEditingId(null);
   }
 
   async function handleDelete(exerciseId) {
@@ -113,6 +124,7 @@ function ExerciseList() {
         throw new Error('Unable to delete exercise');
       }
 
+      focusAfterRender('.exercise-list h2');
       setExercises((current) =>
         current.filter((exercise) => exercise._id !== exerciseId)
       );
@@ -131,59 +143,74 @@ function ExerciseList() {
 
   return (
     <section className="exercise-list">
-      <h2>Exercise Library</h2>
-      <input
-        type="text"
-        placeholder="Search exercises by name..."
-        value={searchTerm}
-        onChange={(event) => setSearchTerm(event.target.value)}
-      />
+      <h2 tabIndex={-1}>Exercise Library</h2>
+      <label className="exercise-search">
+        Search exercises
+        <input
+          type="search"
+          placeholder="Search exercises by name..."
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+        />
+      </label>
       <div className="exercise-filters">
-        <select
-          value={muscleFilter}
-          onChange={(event) => setMuscleFilter(event.target.value)}
-        >
-          <option value="">All Muscle Groups</option>
-          <option>Chest</option>
-          <option>Back</option>
-          <option>Shoulders</option>
-          <option>Arms</option>
-          <option>Legs</option>
-          <option>Core</option>
-        </select>
+        <label>
+          Muscle group
+          <select
+            value={muscleFilter}
+            onChange={(event) => setMuscleFilter(event.target.value)}
+          >
+            <option value="">All Muscle Groups</option>
+            <option>Chest</option>
+            <option>Back</option>
+            <option>Shoulders</option>
+            <option>Arms</option>
+            <option>Legs</option>
+            <option>Core</option>
+          </select>
+        </label>
 
-        <select
-          value={equipmentFilter}
-          onChange={(event) => setEquipmentFilter(event.target.value)}
-        >
-          <option value="">All Equipment</option>
-          <option>Barbell</option>
-          <option>Dumbbell</option>
-          <option>Bench</option>
-          <option>Machine</option>
-          <option>Bodyweight</option>
-          <option>Cable</option>
-        </select>
+        <label>
+          Equipment
+          <select
+            value={equipmentFilter}
+            onChange={(event) => setEquipmentFilter(event.target.value)}
+          >
+            <option value="">All Equipment</option>
+            <option>Barbell</option>
+            <option>Dumbbell</option>
+            <option>Bench</option>
+            <option>Machine</option>
+            <option>Bodyweight</option>
+            <option>Cable</option>
+          </select>
+        </label>
 
-        <select
-          value={difficultyFilter}
-          onChange={(event) => setDifficultyFilter(event.target.value)}
-        >
-          <option value="">All Difficulties</option>
-          <option>Beginner</option>
-          <option>Intermediate</option>
-          <option>Advanced</option>
-        </select>
+        <label>
+          Difficulty
+          <select
+            value={difficultyFilter}
+            onChange={(event) => setDifficultyFilter(event.target.value)}
+          >
+            <option value="">All Difficulties</option>
+            <option>Beginner</option>
+            <option>Intermediate</option>
+            <option>Advanced</option>
+          </select>
+        </label>
 
-        <select
-          value={typeFilter}
-          onChange={(event) => setTypeFilter(event.target.value)}
-        >
-          <option value="">All Types</option>
-          <option>Strength</option>
-          <option>Cardio</option>
-          <option>Mobility</option>
-        </select>
+        <label>
+          Type
+          <select
+            value={typeFilter}
+            onChange={(event) => setTypeFilter(event.target.value)}
+          >
+            <option value="">All Types</option>
+            <option>Strength</option>
+            <option>Cardio</option>
+            <option>Mobility</option>
+          </select>
+        </label>
       </div>
       <div className="exercise-grid">
         {exercises
@@ -205,7 +232,11 @@ function ExerciseList() {
             typeFilter ? exercise.type === typeFilter : true
           )
           .map((exercise) => (
-            <article className="exercise-card" key={exercise._id}>
+            <article
+              className="exercise-card"
+              key={exercise._id}
+              data-exercise-id={exercise._id}
+            >
               {editingId === exercise._id ? (
                 <form onSubmit={handleEditSubmit}>
                   <h3>Edit Exercise</h3>
@@ -288,7 +319,7 @@ function ExerciseList() {
 
                   <button type="submit">Save Changes</button>
 
-                  <button type="button" onClick={() => setEditingId(null)}>
+                  <button type="button" onClick={handleEditCancel}>
                     Cancel
                   </button>
                 </form>
@@ -336,7 +367,11 @@ function ExerciseList() {
                     </div>
                   )}
 
-                  <button onClick={() => handleEditClick(exercise)}>
+                  <button
+                    type="button"
+                    data-action="edit"
+                    onClick={() => handleEditClick(exercise)}
+                  >
                     Edit Exercise
                   </button>
 
