@@ -14,7 +14,7 @@ Anthony Minichillo and Alex Dat Huynh
 
 ## Render Link
 
-[Render](https://replog-backend.onrender.com)
+[Render Backend Health](https://replog-backend.onrender.com/api/health)
 
 ## Extra Info
 
