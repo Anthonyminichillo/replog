@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import './ProgressChart.css';
 
@@ -14,6 +15,7 @@ function formatShortDate(date) {
 }
 
 function ProgressChart({ points, label, unit }) {
+  const [showValues, setShowValues] = useState(false);
   const values = points.map((point) => point.value);
   const times = points.map((point) => new Date(point.date).getTime());
 
@@ -111,8 +113,36 @@ function ProgressChart({ points, label, unit }) {
           </circle>
         ))}
       </svg>
+
+      {/* The same values as the chart, for keyboard and screen reader users */}
+      <details
+        className="chart-values"
+        onToggle={(event) => setShowValues(event.currentTarget.open)}
+      >
+        <summary>{showValues ? 'Hide values' : 'Show values'}</summary>
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">
+                {label} ({unit})
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {[...points].reverse().map((point, index) => (
+              <tr key={`${point.date}-${index}`}>
+                <td>{formatShortDate(point.date)}</td>
+                <td>{point.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
+
       <figcaption>
-        {label} ({unit}) over time. Hover over a point to see its value.
+        {label} ({unit}) over time. Hover over a point, or open Show values, to
+        see each value.
       </figcaption>
     </figure>
   );

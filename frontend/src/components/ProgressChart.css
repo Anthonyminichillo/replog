@@ -24,6 +24,59 @@
   fill: var(--forest);
 }
 
+.chart-values {
+  margin-top: 14px;
+}
+
+.chart-values summary {
+  display: inline-block;
+  padding: 9px 14px;
+  color: var(--forest);
+  background: var(--cream);
+  border: 1px solid #b8b39f;
+  border-radius: 2px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.chart-values summary:hover {
+  color: var(--cream);
+  background: var(--olive);
+}
+
+.chart-values table {
+  width: 100%;
+  max-width: 420px;
+  margin-top: 12px;
+  border-collapse: collapse;
+  color: var(--charcoal);
+  font-size: 14px;
+}
+
+.chart-values th {
+  padding: 8px;
+  color: var(--muted);
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 600;
+  text-align: left;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 2px solid var(--border);
+}
+
+.chart-values td {
+  padding: 6px 8px;
+  border-bottom: 1px dashed var(--border);
+}
+
 .progress-chart figcaption {
   margin-top: 10px;
   color: var(--muted);
