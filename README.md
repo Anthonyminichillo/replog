@@ -10,7 +10,7 @@ Anthony Minichillo and Alex Dat Huynh
 
 ## Vercel Link
 
-[Vercel](replog-beryl.vercel.app)
+[Vercel](https://replog-beryl.vercel.app)
 
 ## Render Link
 
