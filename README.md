@@ -18,7 +18,7 @@ Anthony Minichillo and Alex Dat Huynh
 
 ## Extra Info
 
-[Video Demos]([https://youtu.be/OzKWIMkMNP0](https://youtube.com/playlist?list=PLFdkT5S28RtA&si=_gGiHchfhCcUeIuM))
+[Video Demos]([https://youtu.be/OzKWIMkMNP0](https://youtube.com/playlist?list=PLFdkT5S28RtA&si=_gGiHchfhCcUeIuM)
 [Design Doc](https://docs.google.com/document/d/16YXKKYO_eTcrD2gtzVDNmX95JFbV6zTlm_BhFsxhyF4/edit?tab=t.0)
 [Slides](https://docs.google.com/presentation/d/1UdwiPyoHTnvDUtOcsuXkoglwqembm3qEX9Jl_ZE2d2s/edit?slide=id.h16bcb46f19f1a3ce_6_0#slide=id.h16bcb46f19f1a3ce_6_0)
 
